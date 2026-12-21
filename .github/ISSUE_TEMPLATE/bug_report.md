@@ -3,7 +3,7 @@ name: Bug report
 about: Report unexpected behavior with a reproducible example
 ---
 
-For suspected vulnerabilities, follow the [security policy](https://github.com/Andell4301/lunacrypt/security/policy).
+For suspected vulnerabilities, follow the [security policy](https://github.com/LunaFOSS/lunacrypt/security/policy).
 Use disposable test data; do not attach real vaults, passwords, or private paths.
 
 ### What happened?

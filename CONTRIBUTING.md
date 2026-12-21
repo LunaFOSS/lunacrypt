@@ -36,13 +36,13 @@ locked-memory limit is too low, report that problem; don't remove key protection
 to make a test pass. Tests that change process resource limits must run in a
 separate child process.
 
-The [CI workflow](https://github.com/Andell4301/lunacrypt/blob/HEAD/.github/workflows/ci.yml) has the commands for release tests,
+The [CI workflow](https://github.com/LunaFOSS/lunacrypt/blob/HEAD/.github/workflows/ci.yml) has the commands for release tests,
 Rust 1.87, documentation, source packaging, and Android, iOS, and 32-bit builds.
 Use the checks that fit the change. Building for another platform doesn't prove
 that its file locking, memory protection, or recovery works: those need tests on
 that platform. For dependency changes, also run `cargo audit --deny warnings`
 with an up-to-date RustSec database, as in the
-[security workflow](https://github.com/Andell4301/lunacrypt/blob/HEAD/.github/workflows/security.yml).
+[security workflow](https://github.com/LunaFOSS/lunacrypt/blob/HEAD/.github/workflows/security.yml).
 
 ## Releases
 

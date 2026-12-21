@@ -1,8 +1,8 @@
 # LunaCrypt
 
-<img src="https://raw.githubusercontent.com/Andell4301/lunacrypt/master/assets/Logo-Full.png" alt="LunaCrypt logo" width="420">
+<img src="https://raw.githubusercontent.com/LunaFOSS/lunacrypt/master/assets/Logo-Full.png" alt="LunaCrypt logo" width="420">
 
-[![CI](https://github.com/Andell4301/lunacrypt/actions/workflows/ci.yml/badge.svg)](https://github.com/Andell4301/lunacrypt/actions/workflows/ci.yml)
+[![CI](https://github.com/LunaFOSS/lunacrypt/actions/workflows/ci.yml/badge.svg)](https://github.com/LunaFOSS/lunacrypt/actions/workflows/ci.yml)
 
 LunaCrypt stores files and folders inside one encrypted vault file. It's written
 in Rust and can be used from the command line or as a library in another
@@ -19,7 +19,7 @@ for what it protects and where its limits are.
 
 ## Install
 
-Download an executable from [Releases](https://github.com/Andell4301/lunacrypt/releases/latest).
+Download an executable from [Releases](https://github.com/LunaFOSS/lunacrypt/releases/latest).
 There are archives for Linux x86-64, Windows x86-64, and Intel and Apple Silicon
 Macs. Each archive includes the executable, documentation, and license notices.
 A SHA-256 checksum file accompanies each download. Linux downloads require
@@ -31,7 +31,7 @@ in Windows PowerShell. You can move the executable to a directory on your `PATH`
 To build from source, you'll need Rust 1.87 or newer:
 
 ```sh
-git clone https://github.com/Andell4301/lunacrypt.git
+git clone https://github.com/LunaFOSS/lunacrypt.git
 cd lunacrypt
 cargo install --path . --locked
 lunacrypt --help
