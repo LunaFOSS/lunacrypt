@@ -1,4 +1,7 @@
-use std::io::{Cursor, Read, Write};
+use std::{
+    collections::BTreeSet,
+    io::{Cursor, Read, Write},
+};
 
 use zeroize::Zeroizing;
 
@@ -298,34 +301,72 @@ impl Volume {
     /// # Errors
     ///
     /// Fails if `path` does not exist, a nonempty directory is removed without
-    /// `recursive`, or the catalog cannot be saved.
+    /// `recursive`, or the catalog cannot be saved. See [`Self::remove_many`]
+    /// for recovery after an interrupted save.
     pub fn remove(&mut self, path: &str, recursive: bool) -> Result<(), VaultError> {
-        self.ensure_writable()?;
-        let entry = self
-            .catalog
-            .find(path)
-            .ok_or_else(|| VaultError::FileError(format!("'{path}' not found")))?;
-        let mut candidate = self.catalog.clone();
+        self.remove_many(&[path], recursive)
+    }
 
-        if entry.kind == EntryKind::Directory {
-            let descendants: Vec<&str> = self
+    /// Removes files and directories together in one catalog update.
+    ///
+    /// Each path must name a distinct entry in the original catalog. A nonempty
+    /// directory requires `recursive` even if all its children are listed.
+    /// With `recursive`, selecting both a directory and a descendant removes
+    /// the descendant once. An empty slice leaves a writable volume unchanged.
+    ///
+    /// Saving revokes open preview readers. Removed chunks become available
+    /// for reuse after both catalog copies are saved. Removal does not securely
+    /// erase the old ciphertext.
+    ///
+    /// # Errors
+    ///
+    /// Invalid, missing, or duplicate paths and nonrecursive removal of a
+    /// nonempty directory fail before any writes or reader revocation. The
+    /// volume must be writable. If saving returns [`VaultError::CommitUncertain`],
+    /// close and reopen the vault to check whether the whole batch took effect
+    /// before retrying.
+    pub fn remove_many(&mut self, paths: &[&str], recursive: bool) -> Result<(), VaultError> {
+        self.ensure_writable()?;
+        if paths.is_empty() {
+            return Ok(());
+        }
+
+        let mut selected = BTreeSet::new();
+        for &path in paths {
+            validate_path(path)?;
+            let entry = self
                 .catalog
-                .descendants(path)
-                .map(|entry| entry.path.as_str())
-                .collect();
-            if !recursive && !descendants.is_empty() {
+                .find(path)
+                .ok_or_else(|| VaultError::FileError(format!("'{path}' not found")))?;
+            if !selected.insert(path) {
+                return Err(VaultError::FileError(format!(
+                    "'{path}' was selected more than once"
+                )));
+            }
+            if !recursive
+                && entry.kind == EntryKind::Directory
+                && self.catalog.descendants(path).next().is_some()
+            {
                 return Err(VaultError::FileError(format!(
                     "'{path}' is not empty; recursive removal is required"
                 )));
             }
-            for descendant in descendants.into_iter().rev() {
-                candidate.remove(descendant);
+        }
+
+        let mut candidate = self.catalog.clone();
+        for path in selected {
+            // Parents sort before their descendants. A missing entry here
+            // was already removed with a selected ancestor.
+            let Some(entry) = candidate.remove(path) else {
+                continue;
+            };
+            if recursive && entry.kind == EntryKind::Directory {
+                for descendant in self.catalog.descendants(path) {
+                    candidate.remove(&descendant.path);
+                }
             }
         }
-        candidate.remove(path);
         let prepared = self.prepare_catalog(candidate)?;
-        // The other catalog copy may still point to this file's chunks. Wait
-        // until both copies are saved before making those chunks free to reuse.
         self.commit_catalog(prepared)
     }
 

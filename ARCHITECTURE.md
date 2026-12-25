@@ -247,6 +247,10 @@ both copies saved before reusing removed files' chunks: the older copy might
 refer to them if recovery has to use it. Once both copies succeed, adopting the
 prepared state in memory doesn't require another allocation or validation step.
 
+`remove_many` checks every selected path against the original catalog, then
+removes the entries from a single working copy. The whole batch shares one
+generation, so recovery sees no intermediate list of partially deleted files.
+
 A move saves only the catalog. Each affected entry keeps its ID and chunk
 locations, so its existing ciphertext still authenticates at the new path.
 Publishing a staged file checks both paths against the caller's expectations

@@ -18,5 +18,6 @@ mod metadata;
 mod path_io;
 mod persistence;
 mod reader;
+mod removal;
 mod support;
 mod transport;

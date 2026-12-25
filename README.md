@@ -207,6 +207,7 @@ before authentication, so choose a budget appropriate for the vault and device.
 | Import a local file or folder | `Volume::import_path` |
 | Add or extract a file through a stream | `add_file_from_reader` / `extract_file_to_writer` |
 | Rename or move a file or folder | `Volume::move_entry` |
+| Remove one or more files or folders | `Volume::remove` / `Volume::remove_many` |
 | Publish a staged vault file, optionally replacing a specific revision | `Volume::file_revision` / `Volume::publish_file` |
 | Get decrypted bytes | `extract_file` / `read_range` |
 | Read different parts of a file for a preview | `open_file_reader` |
@@ -217,6 +218,12 @@ away from the UI thread so the interface doesn't freeze. Preview readers can be
 cloned across threads, but their `Volume` must stay open. Catalog changes,
 password changes, storage failures that poison the volume, and closing the
 volume revoke those readers.
+
+To delete several entries in one catalog update, call
+`vault.remove_many(&["notes/old.txt", "drafts"], true)?`. The second argument
+allows recursive removal of nonempty folders. Every path must exist and appear
+only once. If validation fails, the whole selection stays intact. After
+`CommitUncertain`, reopen the vault and check the selection before retrying.
 
 To save an edit, obtain the original file's revision when reading it, then
 write the new contents with `add_file_from_reader` under a separate unused path.

@@ -1,46 +1,31 @@
-# LunaCrypt 0.5.1
+# LunaCrypt 0.6.0
 
-LunaCrypt supports higher Argon2id costs for custom vaults and lets you set
-lower resource limits when opening a vault from an untrusted source.
+Applications can now remove several files and folders in one catalog update
+with `Volume::remove_many`. For example, removing 100 files in one call
+saves each catalog copy once instead of 100 times.
 
-## Password derivation settings
+```rust
+vault.remove_many(&["notes/old.txt", "drafts"], true)?;
+```
 
-| Build | Maximum memory | Maximum passes | Maximum lanes |
-| --- | ---: | ---: | ---: |
-| 64-bit | 4 GiB | 128 | 32 |
-| 32-bit | 1 GiB | 32 | 32 |
+The second argument allows recursive removal of nonempty folders. LunaCrypt
+checks every path before saving. A missing, invalid, or repeated path leaves
+the vault unchanged. Selecting a folder and one of its children together
+removes the child once.
 
-New vaults use 64 MiB, three passes, and four lanes by default. Opening and
-importing accept stored settings up to the platform limits. Higher costs can
-make unlocking slower and require more RAM on each device that opens the vault.
-
-- Use `--max-kdf-memory` and `--max-kdf-passes` to lower either limit for a CLI
-  command. `lunacrypt info` shows the authenticated Argon2id settings after
-  opening the vault.
-- Library callers can pass `KdfLimits` to `open_container_with_kdf_limits`,
-  `open_container_file_with_kdf_limits`, and
-  `import_container_from_reader_with_kdf_limits`. These limits are checked
-  before deriving the password key.
-
-## Other changes
-
-- Updated the locked `serde_json` version to 1.0.157 to address
-  [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html) and
-  [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html).
-- Updated `serde`, `serde_core`, and `serde_derive` to 1.0.230 to replace the
-  yanked versions that blocked the v0.5.0 release build.
-- Added the LunaCrypt logo to the README and included both logo assets in the
-  repository.
+The batch shares one catalog generation. If a save returns `CommitUncertain`,
+close and reopen the vault to check whether the whole batch took effect before
+retrying. Both catalog copies must be saved before freed space can be reused.
+Removing entries does not securely erase their old encrypted contents.
 
 ## Compatibility and upgrading
 
+- The vault formats, CLI commands, and existing `Volume::remove` signature are
+  unchanged. Existing vaults need no migration.
+- To use batch removal, update your application's LunaCrypt dependency to
+  v0.6.0 and replace repeated `remove` calls with one `remove_many` call.
 - Building from source requires Rust 1.87 or newer. Downloaded executables run
   without Rust.
-- The vault formats are unchanged. Existing vaults open with their stored
-  settings. Vaults using settings above the old ceilings require a release
-  newer than 0.4.0. Settings above the 32-bit ceilings require a 64-bit build.
-- Library users can access the new APIs by updating LunaCrypt and their
-  application's `Cargo.lock`.
 
 ## Downloads
 
