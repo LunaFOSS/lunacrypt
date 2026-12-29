@@ -70,13 +70,13 @@ impl Drop for TestPath {
     fn drop(&mut self) {
         // Cleanup also runs when a test panics. A second panic here could abort
         // the process, so only report cleanup failures if the test wasn't already failing.
-        if let Err(error) = std::fs::remove_dir_all(&self.root) {
-            if !std::thread::panicking() {
-                panic!(
-                    "failed to remove test directory '{}': {error}",
-                    self.root.display()
-                );
-            }
+        if let Err(error) = std::fs::remove_dir_all(&self.root)
+            && !std::thread::panicking()
+        {
+            panic!(
+                "failed to remove test directory '{}': {error}",
+                self.root.display()
+            );
         }
     }
 }

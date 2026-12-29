@@ -177,10 +177,10 @@ impl Volume {
         // This avoids holding two expanded catalogs in memory while opening.
         let mut selected = None;
         for state in states {
-            if let MetadataCopyState::Authenticated(candidate) = state {
-                if candidate.slot == selected_slot {
-                    selected = Some(candidate);
-                }
+            if let MetadataCopyState::Authenticated(candidate) = state
+                && candidate.slot == selected_slot
+            {
+                selected = Some(candidate);
             }
         }
         let selected =

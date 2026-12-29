@@ -1,31 +1,18 @@
-# LunaCrypt 0.6.0
+# LunaCrypt 0.6.1
 
-Applications can now remove several files and folders in one catalog update
-with `Volume::remove_many`. For example, removing 100 files in one call
-saves each catalog copy once instead of 100 times.
+LunaCrypt now requires **Rust 1.89 or newer** to build from source. Downloaded
+executables still run without Rust. The vault formats, filename rules, library
+API, and CLI commands are unchanged. Existing vaults need no migration.
 
-```rust
-vault.remove_many(&["notes/old.txt", "drafts"], true)?;
-```
+## Dependency updates
 
-The second argument allows recursive removal of nonempty folders. LunaCrypt
-checks every path before saving. A missing, invalid, or repeated path leaves
-the vault unchanged. Selecting a folder and one of its children together
-removes the child once.
-
-The batch shares one catalog generation. If a save returns `CommitUncertain`,
-close and reopen the vault to check whether the whole batch took effect before
-retrying. Both catalog copies must be saved before freed space can be reused.
-Removing entries does not securely erase their old encrypted contents.
-
-## Compatibility and upgrading
-
-- The vault formats, CLI commands, and existing `Volume::remove` signature are
-  unchanged. Existing vaults need no migration.
-- To use batch removal, update your application's LunaCrypt dependency to
-  v0.6.0 and replace repeated `remove` calls with one `remove_many` call.
-- Building from source requires Rust 1.87 or newer. Downloaded executables run
-  without Rust.
+- Updated `sha2` to 0.11.3, which includes a fix for loading SHA-256 constants
+  on ARM64. Updated `aes` to 0.9.4 to use VAES instructions on supported x86
+  processors.
+- Updated dependencies for CPU feature detection, random number generation,
+  memory locking, and filesystem operations.
+- Updated `nix` to 0.32.0 for Android file locking and `rpassword` to 8.0.0 for
+  CLI password prompts.
 
 ## Downloads
 

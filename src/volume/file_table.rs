@@ -211,16 +211,15 @@ impl Catalog {
         if self.ids.contains(&entry.file_id) {
             return Err(VaultError::corrupt("duplicate file identity"));
         }
-        if let Some(parent) = parent_path(&entry.path) {
-            if !self
+        if let Some(parent) = parent_path(&entry.path)
+            && !self
                 .entries
                 .get(parent)
                 .is_some_and(|entry| entry.kind == EntryKind::Directory)
-            {
-                return Err(VaultError::FileError(format!(
-                    "parent directory '{parent}' does not exist"
-                )));
-            }
+        {
+            return Err(VaultError::FileError(format!(
+                "parent directory '{parent}' does not exist"
+            )));
         }
 
         self.ids.insert(entry.file_id);
